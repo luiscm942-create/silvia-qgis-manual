@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual QGIS Pro - MC. Silvia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .step-content { display: none; }
+        .step-content.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Scrollbar styles for sidebar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-emerald-700 text-white p-4 shadow-md flex items-center justify-between z-20 flex-shrink-0">
+        <div class="flex items-center gap-2">
+            <i data-lucide="map" class="w-6 h-6"></i>
+            <h1 class="text-lg font-bold">Guía QGIS Maestro</h1>
+        </div>
+        <button id="menuBtn" class="md:hidden p-2 hover:bg-emerald-600 rounded">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden relative">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="absolute md:relative z-10 w-64 bg-white border-r border-slate-200 h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl md:shadow-none">
+            <div class="p-4 h-full overflow-y-auto pb-20" id="sidebar-content">
+                <!-- Navigation items will be injected here via JS -->
+            </div>
+        </aside>
+
+        <!-- Overlay for mobile -->
+        <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 z-0 hidden md:hidden"></div>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 relative w-full" id="main-scroll">
+            <div class="max-w-3xl mx-auto pb-20">
+                <!-- Breadcrumb -->
+                <div class="mb-6 flex items-center text-sm text-slate-500">
+                    <span>Manual</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 mx-1"></i>
+                    <span id="step-counter" class="font-semibold text-emerald-700"></span>
+                </div>
+
+                <!-- Content Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+                    <div id="content-container">
+                        <!-- Step content injected here -->
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="mt-8 flex justify-between items-center">
+                    <button id="prevBtn" class="px-6 py-2 rounded-lg font-medium transition-colors border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Anterior
+                    </button>
+                    <button id="nextBtn" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium shadow-sm hover:shadow flex items-center gap-2 transition-all">
+                        <span>Siguiente Paso</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <a id="canvaBtn" href="https://www.canva.com/design/DAG92oIu73E/GzwxgIcQ3RDzHBdCyu_LhA/edit?utm_content=DAG92oIu73E&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton" target="_blank" class="hidden px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium shadow-sm hover:shadow flex items-center gap-2 transition-all animate-pulse">
+                        Ir a Canva <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Data for the manual
+        const steps = [
+            {
+                id: 'intro',
+                title: '¡Bienvenida!',
+                icon: 'sparkles',
+                content: `
+                    <div class="space-y-6 text-center">
+                        <div class="bg-emerald-50 p-6 rounded-full inline-block mb-4">
+                           <i data-lucide="map" class="w-16 h-16 text-emerald-600 mx-auto"></i>
+                        </div>
+                        <h2 class="text-3xl font-extrabold text-emerald-800">¡Hola MC. Silvia! 🌍</h2>
+                        <p class="text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+                          Estás a punto de convertirte en una master de los mapas. No importa si es tu primera vez en QGIS o si ya le sabes un poco, 
+                          aquí vamos a transformar esos números aburridos de Excel en un mapa visualmente impactante 
+                          y listo para presumir en tu plantilla de Canva.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left mt-8">
+                          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <span class="text-2xl mb-2 block">📊</span>
+                            <h4 class="font-bold text-slate-800">1. Datos Claros</h4>
+                            <p class="text-sm text-slate-500">Aprenderás a limpiar y convertir tus coordenadas GPS para que QGIS las entienda perfecto.</p>
+                          </div>
+                          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <span class="text-2xl mb-2 block">🗺️</span>
+                            <h4 class="font-bold text-slate-800">2. QGIS Pro</h4>
+                            <p class="text-sm text-slate-500">Configuraremos proyecciones (UTM 14N), estilos y polígonos como toda una profesional.</p>
+                          </div>
+                          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <span class="text-2xl mb-2 block">🎨</span>
+                            <h4 class="font-bold text-slate-800">3. Diseño Final</h4>
+                            <p class="text-sm text-slate-500">El toque final en Canva para que tu mapa se vea increíblemente bien presentado.</p>
+                          </div>
+                        </div>
+
+                        <div class="bg-emerald-100 text-emerald-800 p-4 rounded-lg mt-8 inline-block font-medium">
+                          👇 ¡Cuando estés lista, dale al botón "Siguiente" para empezar la magia!
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'excel',
+                title: '1. Preparar Excel (Coordenadas)',
+                icon: 'file-spreadsheet',
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-emerald-800">Preparación de Datos en Excel</h3>
+                        <p>Antes de abrir QGIS, necesitamos limpiar tus datos. QGIS necesita "Grados Decimales", pero si tú tienes Grados, Minutos y Segundos (DMS), debemos convertirlo.</p>
+                        
+                        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+                          <h4 class="font-semibold mb-2">Fórmula de Conversión</h4>
+                          <p class="text-sm text-slate-600 mb-2">Usa esta fórmula en Excel para convertir DMS a Decimal:</p>
+                          <div class="bg-slate-100 p-3 rounded font-mono text-sm mb-2 overflow-x-auto">
+                            = GRADOS + (MINUTOS/60) + (SEGUNDOS/3600)
+                          </div>
+                          <div class="bg-yellow-50 p-3 rounded border-l-4 border-yellow-400 text-sm">
+                            <strong>¡IMPORTANTE!</strong><br/>
+                            Para la <strong>Longitud (Eje X)</strong> en México, el resultado debe ser <strong>NEGATIVO</strong> (multiplica por -1 al final).
+                            <br/>Ejemplo: <code>-101.2534</code>
+                          </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+                          <h4 class="font-semibold mb-2">Estructura del Archivo</h4>
+                          <p class="text-sm mb-2">Tu Excel debe tener encabezados limpios en la primera fila:</p>
+                          <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                              <tr class="bg-slate-100 border-b">
+                                <th class="p-2">Nombre</th>
+                                <th class="p-2">Latitud_Y</th>
+                                <th class="p-2">Longitud_X</th>
+                                <th class="p-2">Categoria</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td class="p-2 border-b">Punto 1</td>
+                                <td class="p-2 border-b">19.4326</td>
+                                <td class="p-2 border-b">-99.1332</td>
+                                <td class="p-2 border-b">Zona A</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                          <h4 class="font-semibold text-blue-800 mb-1">Guardar como CSV</h4>
+                          <p class="text-sm text-blue-700">
+                            En Excel, ve a <strong>Archivo &gt; Guardar como</strong> y selecciona el formato:
+                            <br/>
+                            <span class="font-bold">CSV (delimitado por comas) (*.csv)</span>.
+                            <br/>Esto es lo que QGIS puede leer mejor.
+                          </p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'setup',
+                title: '2. Configurar Proyecto QGIS',
+                icon: 'settings',
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-emerald-800">Configuración Inicial (EPSG:32614)</h3>
+                        <p>Vamos a configurar el "lienzo" donde dibujaremos. Como estamos en Michoacán, la zona que nos corresponde es la UTM 14N.</p>
+                        
+                        <ol class="list-decimal list-inside space-y-3 bg-white p-5 rounded-lg border border-slate-200">
+                          <li>Abre QGIS (Proyecto Nuevo).</li>
+                          <li>En la esquina inferior derecha verás un código (ej. EPSG:4326). Haz clic ahí.</li>
+                          <li>Se abrirá la ventana de <strong>Propiedades del Proyecto - SRC</strong>.</li>
+                          <li>En el filtro busca: <code>32614</code></li>
+                          <li>Selecciona: <strong>WGS 84 / UTM zone 14N</strong>.</li>
+                          <li>Dale clic en <strong>Aceptar</strong>.</li>
+                        </ol>
+
+                        <div class="flex items-start gap-2 bg-slate-50 p-3 rounded text-sm text-slate-600">
+                          <i data-lucide="info" class="w-5 h-5 flex-shrink-0 text-blue-500"></i>
+                          <p>Esta proyección es ideal para medir metros y áreas correctamente en la zona centro/este de México.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'import',
+                title: '3. Importar Puntos CSV',
+                icon: 'layers',
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-emerald-800">Importar Puntos desde CSV</h3>
+                        
+                        <div class="space-y-4">
+                          <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-emerald-700">Paso a Paso:</h4>
+                            <ol class="list-decimal list-inside space-y-2 text-sm mt-2">
+                              <li>Ve al menú: <strong>Capa &gt; Añadir capa &gt; Añadir capa de texto delimitado</strong>.</li>
+                              <li>En <strong>Nombre de archivo</strong>, busca tu CSV.</li>
+                              <li>En <strong>Formato de archivo</strong>: Selecciona "CSV".</li>
+                              <li>
+                                <strong>Definición de Geometría (¡CRUCIAL!):</strong>
+                                <ul class="list-disc list-inside ml-4 mt-1 text-slate-700">
+                                  <li><strong>Campo X:</strong> Selecciona tu columna de <strong>Longitud</strong> (la negativa).</li>
+                                  <li><strong>Campo Y:</strong> Selecciona tu columna de <strong>Latitud</strong>.</li>
+                                </ul>
+                              </li>
+                              <li>
+                                <strong>SRC de la geometría:</strong>
+                                <br/>Aquí generalmente tus puntos vienen de GPS/Google Maps, así que suelen estar en:
+                                <br/><span class="font-mono bg-slate-200 px-1 rounded">EPSG:4326 - WGS 84</span> (Mundial).
+                                <br/><em class="text-xs text-red-500">Nota: No pongas 32614 aquí a menos que tus datos de excel ya estén en metros UTM. Si son grados, usa 4326. QGIS los reproyectará al vuelo.</em>
+                              </li>
+                              <li>Clic en <strong>Añadir</strong> y cerrar.</li>
+                            </ol>
+                          </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'style',
+                title: '4. Estilos y Colores',
+                icon: 'pen-tool',
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-emerald-800">Dar Estilo y Diferenciar Puntos</h3>
+                        <p>¿Quieres que los puntos tengan diferente color según una categoría?</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div class="bg-white p-4 rounded-lg border border-slate-200">
+                            <h4 class="font-semibold mb-2 border-b pb-2">Cambiar Tamaño General</h4>
+                            <ol class="list-decimal list-inside text-sm space-y-1">
+                              <li>Clic derecho a tu capa de puntos &gt; <strong>Propiedades</strong>.</li>
+                              <li>Ve a la pestaña <strong>Simbología</strong>.</li>
+                              <li>Haz clic en "Marcador simple".</li>
+                              <li>Cambia el <strong>Tamaño</strong> (ej. de 2.0 a 4.0).</li>
+                            </ol>
+                          </div>
+
+                          <div class="bg-white p-4 rounded-lg border border-slate-200">
+                            <h4 class="font-semibold mb-2 border-b pb-2">Colores por Categoría</h4>
+                            <ol class="list-decimal list-inside text-sm space-y-1">
+                              <li>En Simbología, arriba cambia "Símbolo único" a <strong>Categorizado</strong>.</li>
+                              <li>En <strong>Valor</strong>: Elige la columna de tu Excel (ej. "Categoria").</li>
+                              <li>Clic en el botón <strong>Clasificar</strong> (abajo).</li>
+                              <li>Se asignarán colores automáticos. Puedes hacer doble clic en cada bolita para cambiar su color específico.</li>
+                            </ol>
+                          </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'polygon',
+                title: '5. Hacer Polígonos (Delimitar)',
+                icon: 'map',
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-emerald-800">Crear Polígonos</h3>
+                        <p>Para unir los puntos o delimitar el área:</p>
+
+                        <ol class="list-decimal list-inside bg-white p-4 rounded-lg border border-slate-200 space-y-2">
+                          <li>Ve a <strong>Capa &gt; Crear capa &gt; Nueva capa de archivo Shapefile</strong> (o GeoPackage).</li>
+                          <li>Nombre: <code>Predio_Poligono</code>.</li>
+                          <li>Tipo de geometría: <strong>Polígono</strong>.</li>
+                          <li>SRC: Ahora sí selecciona <strong>EPSG:32614 (UTM 14N)</strong>.</li>
+                          <li>Aceptar.</li>
+                        </ol>
+
+                        <div class="bg-amber-50 p-4 rounded-lg border border-amber-200">
+                          <h4 class="font-bold text-amber-800 flex items-center gap-2">
+                             Truco Pro: Autoensamblado (Snapping)
+                          </h4>
+                          <p class="text-sm text-amber-900 mt-1">
+                            Para que el polígono toque <strong>exactamente</strong> tus puntos:
+                          </p>
+                          <ul className="list-disc list-inside text-sm mt-2 ml-2">
+                            <li>Activa la barra de herramientas de <strong>Autoensamblado</strong> (ícono de imán).</li>
+                            <li>Haz clic en el imán para activarlo.</li>
+                            <li>Selecciona tu capa de polígonos, clic en el Lápiz (Conmutar edición).</li>
+                            <li>Elige la herramienta "Añadir polígono" y empieza a dar clic en tus puntos. Verás que el cursor se "pega" a ellos.</li>
+                            <li>Clic derecho para terminar el polígono.</li>
+                          </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'siatl',
+                title: '6. Descargar Capas (SIATL)',
+                icon: 'download',
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-emerald-800">Capas de Contexto (SIATL/INEGI)</h3>
+                        <p>Si necesitas ríos, carreteras o límites municipales del SIATL:</p>
+
+                        <div class="bg-white p-4 rounded-lg border border-slate-200">
+                            <h4 class="font-semibold">Instrucciones Rápidas:</h4>
+                            <ul class="list-disc list-inside text-sm space-y-2 mt-2">
+                                <li>Ve al sitio del SIATL (INEGI).</li>
+                                <li>Descarga los SHP (Shapefiles) de tu zona de interés (Hidrografía, Vías de comunicación).</li>
+                                <li>Descomprime los archivos ZIP.</li>
+                                <li>Arrastra los archivos con terminación <strong>.shp</strong> directamente al panel de capas de QGIS.</li>
+                                <li>Arrastra estas capas <em>debajo</em> de tus puntos para que no los tapen.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'export',
+                title: '7. Exportar con Cuadrícula',
+                icon: 'image',
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-emerald-800">Diseño de Impresión</h3>
+                        
+                        <ol class="list-decimal list-inside bg-white p-4 rounded-lg border border-slate-200 space-y-2 text-sm">
+                            <li>Ve a <strong>Proyecto &gt; Nueva composición de impresión</strong>. Ponle un nombre.</li>
+                            <li>Usa la herramienta <strong>Añadir Mapa</strong> (ícono de rollo de papel) y dibuja un rectángulo en la hoja.</li>
+                            <li>
+                                <strong>Añadir Cuadrícula (Cruces):</strong>
+                                <ul class="list-disc list-inside ml-4 mt-1 text-slate-600">
+                                    <li>Selecciona el mapa. En la derecha, ve a <strong>Propiedades del elemento</strong>.</li>
+                                    <li>Baja hasta <strong>Cuadrículas</strong> &gt; Clic en el <strong>+</strong> verde.</li>
+                                    <li>Clic en "Grid 1" &gt; <strong>Modificar cuadrícula</strong>.</li>
+                                    <li>En "Tipo de cuadrícula", selecciona <strong>Cruz</strong>.</li>
+                                    <li>Define el "Intervalo" (X e Y). Prueba con 1000 o 500 metros dependiendo del zoom.</li>
+                                    <li>En "SRC", asegúrate que diga EPSG:32614.</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Exportar:</strong>
+                                <br/>Ve al menú superior <strong>Diseño &gt; Exportar como imagen</strong>. Guárdalo como PNG (mejor calidad) o JPG.
+                            </li>
+                        </ol>
+                    </div>
+                `
+            },
+            {
+                id: 'canva',
+                title: '8. Finalizar en Canva',
+                icon: 'external-link',
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-emerald-800">Montaje Final en Canva</h3>
+                        <p>Tienes tu mapa base exportado de QGIS. Ahora vamos a hacerlo bonito con la plantilla.</p>
+
+                        <div class="bg-purple-50 p-6 rounded-xl border border-purple-200 text-center">
+                            <p className="mb-4 font-semibold text-purple-900">Usa este enlace para abrir la plantilla:</p>
+                            <a 
+                                href="https://www.canva.com/design/DAG92oIu73E/GzwxgIcQ3RDzHBdCyu_LhA/edit?utm_content=DAG92oIu73E&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton" 
+                                target="_blank" 
+                                rel="noreferrer"
+                                class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full transition-colors shadow-lg"
+                            >
+                                Abrir Plantilla en Canva <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-lg border border-slate-200">
+                            <h4 class="font-semibold mb-2">Pasos en Canva:</h4>
+                            <ol class="list-decimal list-inside text-sm space-y-2">
+                                <li>Sube tu imagen exportada de QGIS (el PNG) a "Subidos" en Canva.</li>
+                                <li>Arrastra tu mapa hacia el "marco" de la plantilla (la zona donde va el mapa).</li>
+                                <li>Edita los textos de la plantilla (Título, Fecha, Autor).</li>
+                                <li>¡Descarga tu mapa final como PDF para imprimir o PNG para compartir!</li>
+                            </ol>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let activeStep = 0;
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const sidebarContent = document.getElementById('sidebar-content');
+        const contentContainer = document.getElementById('content-container');
+        const stepCounter = document.getElementById('step-counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const canvaBtn = document.getElementById('canvaBtn');
+        const mainScroll = document.getElementById('main-scroll');
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Render Sidebar Items
+        function renderSidebar() {
+            sidebarContent.innerHTML = '';
+            steps.forEach((step, index) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full flex items-center gap-3 p-3 text-sm font-medium rounded-lg transition-colors text-left mb-1 ${activeStep === index ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'text-slate-600 hover:bg-slate-100'}`;
+                btn.onclick = () => { setActiveStep(index); closeMenu(); };
+                
+                const iconDiv = document.createElement('div');
+                iconDiv.className = activeStep === index ? 'text-emerald-600' : 'text-slate-400';
+                iconDiv.innerHTML = `<i data-lucide="${step.icon}" class="w-5 h-5"></i>`;
+                
+                const textSpan = document.createElement('span');
+                textSpan.textContent = step.title;
+
+                btn.appendChild(iconDiv);
+                btn.appendChild(textSpan);
+
+                if (activeStep > index) {
+                    const check = document.createElement('i');
+                    check.setAttribute('data-lucide', 'check-circle');
+                    check.className = "w-4 h-4 ml-auto text-emerald-500";
+                    btn.appendChild(check);
+                }
+
+                sidebarContent.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        // Render Main Content
+        function renderContent() {
+            const step = steps[activeStep];
+            
+            // Breadcrumb
+            stepCounter.textContent = `Paso ${activeStep + 1} de ${steps.length}`;
+
+            // Header
+            const headerHtml = `
+                <div class="flex items-center gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div class="p-3 bg-emerald-100 text-emerald-700 rounded-lg">
+                         <i data-lucide="${step.icon}" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">${step.title}</h2>
+                </div>
+            `;
+            
+            // Body
+            const bodyHtml = `<div class="prose prose-slate max-w-none text-slate-700">${step.content}</div>`;
+            
+            contentContainer.innerHTML = headerHtml + bodyHtml;
+            contentContainer.classList.remove('active');
+            void contentContainer.offsetWidth; // Trigger reflow
+            contentContainer.classList.add('active');
+
+            lucide.createIcons();
+            updateButtons();
+            renderSidebar();
+            mainScroll.scrollTo(0,0);
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = activeStep === 0;
+            
+            if (activeStep < steps.length - 1) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.classList.add('flex');
+                canvaBtn.classList.add('hidden');
+                canvaBtn.classList.remove('flex');
+            } else {
+                nextBtn.classList.add('hidden');
+                nextBtn.classList.remove('flex');
+                canvaBtn.classList.remove('hidden');
+                canvaBtn.classList.add('flex');
+            }
+        }
+
+        function setActiveStep(index) {
+            if (index >= 0 && index < steps.length) {
+                activeStep = index;
+                renderContent();
+            }
+        }
+
+        function closeMenu() {
+            sidebar.classList.remove('translate-x-0');
+            sidebar.classList.add('-translate-x-full');
+            // Keep md:translate-x-0 for desktop
+            if (window.innerWidth >= 768) {
+               sidebar.classList.remove('-translate-x-full'); 
+            }
+            overlay.classList.add('hidden');
+        }
+
+        function openMenu() {
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+            overlay.classList.remove('hidden');
+        }
+
+        // Event Listeners
+        prevBtn.addEventListener('click', () => setActiveStep(activeStep - 1));
+        nextBtn.addEventListener('click', () => setActiveStep(activeStep + 1));
+        
+        menuBtn.addEventListener('click', () => {
+            if (sidebar.classList.contains('-translate-x-full')) {
+                openMenu();
+            } else {
+                closeMenu();
+            }
+        });
+
+        overlay.addEventListener('click', closeMenu);
+
+        // Initial Render
+        renderContent();
+        renderSidebar();
+
+    </script>
+</body>
+</html>
